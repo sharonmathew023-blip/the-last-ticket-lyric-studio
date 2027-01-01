@@ -4,8 +4,6 @@ on:
   push:
     branches: [main]
     paths:
-      - 'workflow_patch.js'
-      - 'apply_workflow_patch.py'
       - '.github/workflows/build.yml'
   workflow_dispatch:
 
@@ -17,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Rebuild workflow_patch.js from compressed parts
+        run: cat patch_b64_0.txt patch_b64_1.txt patch_b64_2.txt patch_b64_3.txt | tr -d '\r\n' | base64 -d | gunzip > workflow_patch.js
       - name: Fetch the original source
         run: curl -fsSL -o source.html https://raw.githubusercontent.com/sharonmathew023-blip/last-ticket-source/main/The_Last_Ticket_Fixed.html
       - name: Apply the workflow template patch
@@ -25,6 +25,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add The_Last_Ticket_Director.html
+          git add workflow_patch.js The_Last_Ticket_Director.html
           git diff --cached --quiet || git commit -m "Build upgraded The Last Ticket Director"
           git push
